@@ -7,6 +7,7 @@ if (isset($erro)) {
 }
 
 $res = [];
+$eventos_vistos = [];
 
 foreach($eventos as $e) {
     if(!empty($omitirParam) && in_array($e->tipo, $omitirParam)) {
@@ -36,6 +37,34 @@ foreach($eventos as $e) {
     }
 
     if(!empty($data['datas'])) {
+        usort($data['datas'], function ($a, $b) {
+            $inicio = strcmp($a['data_ini']->format('Y-m-d'), $b['data_ini']->format('Y-m-d'));
+            return $inicio !== 0
+                ? $inicio
+                : strcmp($a['data_fin']->format('Y-m-d'), $b['data_fin']->format('Y-m-d'));
+        });
+
+        $datas_key = [];
+        foreach($data['datas'] as $d) {
+            $datas_key[] = [
+                $d['data_ini']->format('Y-m-d'),
+                $d['data_fin']->format('Y-m-d')
+            ];
+        }
+        $event_key = serialize([
+            $data['nome'],
+            $data['lugar'],
+            $data['imaxe'],
+            $data['tipo']['codigo'],
+            $data['resumo'],
+            $data['observacions'],
+            $datas_key
+        ]);
+        if(isset($eventos_vistos[$event_key])) {
+            continue;
+        }
+        $eventos_vistos[$event_key] = true;
+
         $res[] = $data;
     }
 }
