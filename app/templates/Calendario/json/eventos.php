@@ -1,6 +1,11 @@
 <?php
 use App\Model\EventosTipo;
 
+if (isset($erro)) {
+    echo json_encode(['erro' => $erro], JSON_UNESCAPED_UNICODE);
+    return;
+}
+
 $res = [];
 
 foreach($eventos as $e) {
