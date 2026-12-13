@@ -1,7 +1,17 @@
 <?php
 namespace App\Controller;
 
+use Cake\Event\EventInterface;
+
 class ArbitrosController extends AppController {
+
+    public function beforeFilter(EventInterface $event) {
+        parent::beforeFilter($event);
+
+        if ($event->getSubject()->getRequest()->getParam('_ext') === 'json') {
+            $this->Authentication->allowUnauthenticated(['index']);
+        }
+    }
 
     public function index() {
         $arbitros = $this->Arbitros->find()->order('alcume');
