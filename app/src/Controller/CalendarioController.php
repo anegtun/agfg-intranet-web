@@ -45,9 +45,18 @@ class CalendarioController extends AppController {
         $limitParam = $this->request->getQuery('limit');
         $omitirParam = $this->request->getQuery('omitir_tipo');
         $omitirParam = empty($omitirParam) ? [] : explode(',', $omitirParam);
+        $omitirPartidosParam = $this->request->getQuery('omitir_partidos', 'false');
+
+        if (!is_string($omitirPartidosParam) || !in_array(strtolower($omitirPartidosParam), ['true', 'false'], true)) {
+            $this->response = $this->response->withStatus(400);
+            $this->set('erro', __('"omitir_partidos" debe ser "true" ou "false".'));
+            return;
+        }
 
         $tipos = $this->EventosTipo->getAll();
-        $partidos = $this->Partidos->findByDatas(FrozenDate::createFromFormat('Y-m-d', '2010-01-01'), FrozenDate::createFromFormat('Y-m-d', '2030-12-31'));
+        $partidos = strtolower($omitirPartidosParam) === 'true'
+            ? []
+            : $this->Partidos->findByDatas(FrozenDate::createFromFormat('Y-m-d', '2010-01-01'), FrozenDate::createFromFormat('Y-m-d', '2030-12-31'));
 
         $eventos = $this->Eventos->find()->contain('Datas')->order('data DESC');
         if(!empty($this->request->getQuery('tipo'))) {
