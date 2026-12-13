@@ -21,6 +21,9 @@
     $resaltarHora = !empty($resaltarNonConfigurado) && empty($partido->hora_partido);
     $resaltarCampo = !empty($resaltarNonConfigurado) && empty($partido->campo);
     $resaltarArbitro = !empty($resaltarNonConfigurado) && empty($partido->arbitro);
+    $mostrarResultado = empty($ocultarResultado)
+        || $partido->hasPuntuacionTotalEquipa1()
+        || $partido->hasPuntuacionTotalEquipa2();
 ?>
 
 <div class="agfg-partido <?= $text_class ?>">
@@ -41,7 +44,7 @@
         <div class='agfg-partido-equipa'>
             <div><figure><?= $this->AgfgForm->logo($partido->equipa1, ['size'=>25]) ?></figure></div>
             <div class='agfg-partido-equipa-nome'><?= $partido->getNomeCurtoEquipa1() ?></div>
-            <?php if (empty($ocultarResultado)) : ?>
+            <?php if ($mostrarResultado) : ?>
                 <div class='agfg-partido-resultado-equipa1 <?= $partido->getGanador()==='L'?'agfg-partido-resultado-ganador':'' ?>'>
                     <div><?= $partido->hasPuntuacionTotalEquipa1() ? $partido->getPuntuacionTotalEquipa1() : '-' ?></div>
                     <?php if($partido->hasDesglose()) : ?>
@@ -53,7 +56,7 @@
         <div class='agfg-partido-equipa'>
             <div><figure><?= $this->AgfgForm->logo($partido->equipa2, ['size'=>25]) ?></figure></div>
             <div class='agfg-partido-equipa-nome'><?= $partido->getNomeCurtoEquipa2() ?></div>
-            <?php if (empty($ocultarResultado)) : ?>
+            <?php if ($mostrarResultado) : ?>
                 <div class='agfg-partido-resultado-equipa2 <?= $partido->getGanador()==='V'?'agfg-partido-resultado-ganador':'' ?>'>
                     <div><?= $partido->hasPuntuacionTotalEquipa2() ? $partido->getPuntuacionTotalEquipa2() : '-' ?></div>
                     <?php if($partido->hasDesglose()) : ?>

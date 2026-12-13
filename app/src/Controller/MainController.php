@@ -51,6 +51,9 @@ class MainController extends AppController {
         if (in_array($identity['rol'], ['admin', 'comp', 'euro22'], true)) {
             $hoxe = FrozenDate::today();
             $inicioSemana = $hoxe->modify('monday this week');
+            if ((int)$hoxe->format('N') >= 6) {
+                $inicioSemana = $inicioSemana->modify('+1 week');
+            }
             $finSemana = $inicioSemana->modify('+6 days');
             $inicioSemanaAnterior = $inicioSemana->modify('-7 days');
             $finSemanaAnterior = $inicioSemana->modify('-1 day');

@@ -35,6 +35,7 @@ class CalendarioController extends AppController {
         $extension = $event->getSubject()->getRequest()->getParam("_ext");
         if($extension === 'json') {
             $unauth[] = 'eventos';
+            $unauth[] = 'partidos';
         }
         $this->Authentication->allowUnauthenticated($unauth);
     }
@@ -216,21 +217,40 @@ class CalendarioController extends AppController {
         $this->set('competicion', $competicion);
     }
 
-    public function partidos($codigo) {
-        if(empty($this->request->getQuery('data_ini'))) {
-            die('Falta o parámetro "data_ini"');
+    public function partidos($codigo = null) {
+        $data_ini = $this->parseDateQuery($this->request->getQuery('data_ini'));
+        $data_fin = $this->parseDateQuery($this->request->getQuery('data_fin'));
+
+        if ($data_ini === null || $data_fin === null) {
+            $this->response = $this->response->withStatus(400);
+            $this->set('erro', __('Os parámetros "data_ini" e "data_fin" son obrigatorios e deben ter o formato YYYY-MM-DD.'));
+            return;
         }
 
-        $data_ini = FrozenDate::createFromFormat('Y-m-d', $this->request->getQuery('data_ini'));
-        $data_fin = !empty($this->request->getQuery('data_fin'))
-            ? FrozenDate::createFromFormat('Y-m-d', $this->request->getQuery('data_fin'))
-            : $data_ini->modify('sunday this week');
+        if ($data_ini->greaterThan($data_fin)) {
+            $this->response = $this->response->withStatus(400);
+            $this->set('erro', __('"data_ini" non pode ser posterior a "data_fin".'));
+            return;
+        }
 
         $partidos = $this->Partidos->findByDatas($data_ini, $data_fin);
         $categorias = $this->Categorias->getCategoriasWithEmpty();
 
         $this->set(compact('partidos', 'categorias', 'data_ini', 'data_fin'));
         $this->render('partidos');
+    }
+
+    private function parseDateQuery($value): ?FrozenDate {
+        if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        $date = FrozenDate::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            return null;
+        }
+
+        return $date;
     }
 
     public function prensa() {

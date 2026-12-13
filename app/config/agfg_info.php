@@ -1,4 +1,4 @@
 <?php
 return [
-    'agfg.version' => '2.18.2',
+    'agfg.version' => '2.19.0',
 ];

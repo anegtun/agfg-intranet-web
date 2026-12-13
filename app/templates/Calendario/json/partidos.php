@@ -1,5 +1,10 @@
 <?php
 
+if (isset($erro)) {
+    echo json_encode(['erro' => $erro], JSON_UNESCAPED_UNICODE);
+    return;
+}
+
 $res = [
     'inicio' => $data_ini,
     'fin' => $data_fin,
@@ -34,7 +39,7 @@ foreach($partidos as $p) {
             'non_presentado' => $p->non_presentado_equipa1
         ];
     }
-   
+
     if($p->hasEquipa2()) {
         $resP['equipa2'] = [
             'codigo' => empty($p->equipa2) ? '' : $p->equipa2->codigo,
@@ -47,7 +52,7 @@ foreach($partidos as $p) {
             'non_presentado' => $p->non_presentado_equipa2
         ];
     }
-   
+
     if(!empty($p->campo)) {
         $resP['campo'] = [
             'nome' => $p->campo->nome,
@@ -55,14 +60,14 @@ foreach($partidos as $p) {
             'pobo' => $p->campo->pobo
         ];
     }
- 
+
     if(!empty($p->arbitro)) {
         $resP['arbitro'] = [
             'alcume' => $p->arbitro->alcume,
             'nome' => $p->arbitro->nome_publico
         ];
     }
- 
+
     if(!empty($p->umpire)) {
         $resP['umpires'] = [
             'categoria' => $p->umpire->categoria,
